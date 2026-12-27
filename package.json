@@ -1,0 +1,11 @@
+{
+  "name": "songdonghui-homepage",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node snapshot.mjs"
+  }
+}

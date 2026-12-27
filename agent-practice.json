@@ -1,0 +1,28 @@
+{
+  "checkedAt":"2026-12-27T17:00:00Z",
+  "notes":"本期均已对照官方原文核验功能与操作路径，尚未在读者账号中运行，标为“官方文档核验”。只有保存实际执行记录并通过验收的案例，才标为“实测通过”。示例验收标准是本站建议，不是厂商公布的成功率。",
+  "domestic":[
+    {
+      "id":"bailian-cited-product-support","kind":"fact","section":"知识库客服","title":"阿里云百炼：先检索产品资料，再生成带出处的答复","summary":"适合产品问答、内部制度查询。Agent 2.0 可关联已发布的知识检索服务，并在回复中展示知识来源。先用一小份可核对的 FAQ 验证，再扩大资料范围。","publishedAt":"官方现行文档；核验 2026-12-28","market":"国内 · 阿里云百炼","verification":{"level":"documented","note":"已核对官方配置、测试与来源展示说明；未在实际账号中执行。"},
+      "details":[{"label":"复现步骤","text":"准备有使用权限的产品 FAQ → 创建并发布知识检索服务 → 在 Agent 2.0 关联该服务 → 开启“展示回答来源” → 在体验页提问并核对引用。"},{"label":"验收建议","text":"准备 10 个有答案、5 个无答案的问题。逐条检查答案与引用是否一致；资料中没有的内容应明确缺失，不编造价格或功效。未通过的题目先修资料或检索配置。"},{"label":"使用前提与边界","text":"需要百炼账号、可用模型和知识检索服务，费用按实际服务规则计。官方功能存在不代表所有资料都能正确召回。"}],
+      "sources":[{"name":"阿里云官方 · Agent 2.0 配置与测试","url":"https://help.aliyun.com/zh/model-studio/new-single-agent-application","date":"2026-12-28核验"}]
+    },
+    {
+      "id":"bailian-workflow-routing","kind":"fact","section":"工作流排错","title":"百炼工作流：分支之后合并有效值，减少空结果报错","summary":"适合把售前、售后等不同问题分流处理。官方文档说明：条件判断负责选择路径，不直接产生业务数据；分支结束后可用变量聚合，选出实际执行分支的结果。","publishedAt":"官方现行文档；核验 2026-12-28","market":"国内 · 阿里云百炼","verification":{"level":"documented","note":"已核对条件节点与变量聚合的官方用法；未执行线上工作流。"},
+      "details":[{"label":"复现步骤","text":"输入节点 → 条件判断 → 各分支处理节点 → 变量处理节点（聚合分组） → 输出。为未命中任何条件的输入配置 ELSE 兜底。"},{"label":"验收建议","text":"给每个分支各准备 3 条测试输入，另加 3 条不命中条件的输入。检查实际路径和最终输出，不能只看流程提交成功。"},{"label":"经验边界","text":"这里验证的是平台支持的编排方法；具体分类准确率、耗时与费用需要用你的真实样本测量。"}],
+      "sources":[{"name":"阿里云官方 · 条件判断节点","url":"https://help.aliyun.com/zh/model-studio/workflow/conditional-node","date":"2026-12-28核验"}]
+    }
+  ],
+  "overseas":[
+    {
+      "id":"openai-handoff-specialists","kind":"fact","section":"多 Agent 分工","title":"OpenAI Agents SDK：让分流 Agent 把问题交给明确的专员","summary":"适合已有明确分类的客服或内部工单。官方示例支持在 handoffs 中注册账单、退款等专员，每个交接目标单独定义；交接描述帮助模型选择下一位处理者。","publishedAt":"官方现行文档；核验 2026-12-28","market":"国外 · OpenAI","verification":{"level":"documented","note":"已核对官方 handoffs 示例和参数；未调用付费模型复现。"},
+      "details":[{"label":"复现步骤","text":"先实现两个职责明确的专员 → 为分流 Agent 注册 handoffs → 写清交接条件 → 用脱敏工单测试转交目标与最终答复。初版只返回处理建议。"},{"label":"验收建议","text":"分别测试账单、退款、混合问题和无法分类的问题，记录是否交给正确专员、是否遗漏原始诉求。转交成功不等于退款等业务动作已经完成。"},{"label":"使用前提与边界","text":"需要 Python 开发环境、SDK 和可用模型凭据；模型访问范围及费用由账号条件决定。这里只验证接口用法，不承诺分类成功率。"}],
+      "sources":[{"name":"OpenAI 官方 · Handoffs","url":"https://openai.github.io/openai-agents-python/handoffs/","date":"2026-12-28核验"}]
+    },
+    {
+      "id":"anthropic-checked-prompt-chain","kind":"fact","section":"可靠交付","title":"Anthropic 经验：固定任务先拆步骤，在中间结果处验收","summary":"适合商品介绍、简报和翻译等可拆分任务。Anthropic 的工程经验文介绍提示链：把任务拆成连续步骤，并在中间加入程序检查，再把合格结果交给下一步。","publishedAt":"原文 2024-12-19；方法背景，非今日新闻","market":"国外 · Anthropic","verification":{"level":"documented","note":"已核对官方工程案例；本站未复现实验，也未引用旧版模型性能作为现状。"},
+      "details":[{"label":"复现示例","text":"先从资料中提取商品参数 → 检查必填字段与单位 → 写中文商品介绍 → 再翻译。缺少尺寸、材质等字段时返回补充资料，不让后续步骤猜测。"},{"label":"验收建议","text":"用一组带标准答案的商品资料，比较一次性生成和分步处理的参数遗漏、错误数字及耗时。只有测得改善，才决定是否采用更多步骤。"},{"label":"时效与成本边界","text":"这是 2024 年的工作流设计经验。官方已提示工具生态变化；可复用任务拆分原则，具体 SDK、模型版本和价格以现行文档为准。"}],
+      "sources":[{"name":"Anthropic 官方 · Building effective agents","url":"https://www.anthropic.com/research/building-effective-agents","date":"2024-12-19；2026-12-28复核"}]
+    }
+  ]
+}
