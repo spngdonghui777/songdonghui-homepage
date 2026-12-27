@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const url='https://songdonghui.prosperouschurn128.chatgpt.site/api/hub';
+const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(45000)});
+if(!response.ok)throw new Error('Public source returned '+response.status);
+const hub=await response.json();
+if(!hub.edition?.id||!['beauty','ai','commerce'].every(id=>hub.edition.briefings?.some(b=>b.id===id&&Array.isArray(b.stories))))throw new Error('Invalid public source');
+const revision={editionId:hub.edition.id,sourceUpdatedAt:hub.edition.updatedAt||hub.edition.checkedAt,contentHash:createHash('sha256').update(JSON.stringify(hub)).digest('hex')};
+await fs.writeFile('source-revision.json',JSON.stringify(revision,null,2)+'\n');
+console.log('Checked public edition '+revision.editionId);

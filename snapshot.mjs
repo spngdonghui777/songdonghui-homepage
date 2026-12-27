@@ -17,6 +17,8 @@ async function read(edition){
   return data;
 }
 const latest=await read();
+const publishedAt=new Date().toISOString();
+latest.publishedAt=publishedAt;
 const archived=[];
 for(const item of latest.archive){
   if(!/^[a-zA-Z0-9_-]{1,70}$/.test(item.id))throw new Error('Invalid archive identifier');
@@ -25,5 +27,5 @@ for(const item of latest.archive){
   archived.push(item.id);
 }
 await fs.writeFile(path.join(root,'data','latest.json'),JSON.stringify(latest));
-await fs.writeFile(path.join(root,'data','publication.json'),JSON.stringify({editionId:latest.edition.id,publishedAt:new Date().toISOString(),sourceUpdatedAt:latest.edition.updatedAt,archiveCount:archived.length}));
+await fs.writeFile(path.join(root,'data','publication.json'),JSON.stringify({editionId:latest.edition.id,publishedAt,sourceUpdatedAt:latest.edition.updatedAt,archiveCount:archived.length}));
 console.log(JSON.stringify({editionId:latest.edition.id,archiveCount:archived.length,sections:latest.edition.briefings.map(b=>({id:b.id,count:b.stories.length}))}));
