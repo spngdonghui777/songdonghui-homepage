@@ -12,7 +12,21 @@ async function read(edition){
   if(!response.ok)throw new Error('Public feed returned '+response.status);
   const data=await response.json();
   data.navigation=data.navigation.filter(n=>n.name!=='中国邮政'&&!n.url.startsWith('https://my.ems.com.cn/'));
-  if(!edition&&!data.edition.agentPractice)data.edition.agentPractice=JSON.parse(await fs.readFile(path.join(source,'agent-practice.json'),'utf8'));
+  if(!edition){
+    const seed=JSON.parse(await fs.readFile(path.join(source,'agent-practice.json'),'utf8'));
+    const live=data.edition.agentPractice;
+    if(!live)data.edition.agentPractice=seed;
+    else {
+      for(const region of ['domestic','overseas']){
+        const current=Array.isArray(live[region])?live[region]:[];
+        const products=new Set(current.filter(s=>s.video).map(s=>s.product));
+        const ids=new Set(current.map(s=>s.id));
+        const added=seed[region].filter(s=>!ids.has(s.id)&&!products.has(s.product));
+        live[region]=[...current.filter(s=>s.video),...added,...current.filter(s=>!s.video)];
+      }
+      live.checkedAt=new Date(Math.max(Date.parse(live.checkedAt),Date.parse(seed.checkedAt))).toISOString();
+    }
+  }
   if(!/^[a-zA-Z0-9_-]{1,70}$/.test(data.edition?.id||'')||!['beauty','ai','commerce'].every(id=>data.edition.briefings.some(b=>b.id===id&&Array.isArray(b.stories))))throw new Error('Invalid briefing data');
   return data;
 }
